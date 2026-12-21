@@ -72,14 +72,21 @@ public sealed class StartupChecksTests
         // Die Meldung ist der eigentliche Zweck: Im IIS scheitert genau das, weil die
         // Anwendungsidentität des App-Pools lesen, aber nicht schreiben darf - und der
         // Aufrufer sähe sonst nur einen nackten 500.
+        using var directory = new TemporaryDirectory();
+
+        // Ein Verzeichnis unterhalb einer gewöhnlichen Datei lässt sich auf jedem
+        // Betriebssystem nicht anlegen. Ein Windows-Pfad wie "\\?\Q:\..." taugt dafür
+        // nicht: Unter macOS und Linux ist er nur ein relativer Name und würde
+        // stillschweigend angelegt.
+        var blocker = Path.Combine(directory.Path, "gibt-es-nicht");
+        File.WriteAllText(blocker, string.Empty);
+
         var options = new AddInOptions
         {
             PublicBaseUrl = "https://addin.example.de",
-            CredentialStorePath = @"\\?\Q:\gibt-es-nicht\credentials",
-            DataProtectionKeyPath = @"\\?\Q:\gibt-es-nicht\keys",
+            CredentialStorePath = Path.Combine(blocker, "credentials"),
+            DataProtectionKeyPath = Path.Combine(blocker, "keys"),
         };
-
-        using var directory = new TemporaryDirectory();
 
         var exception = Assert.Throws<InvalidOperationException>(() =>
             StartupChecks.VerifyWritableDirectories(

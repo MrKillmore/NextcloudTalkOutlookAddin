@@ -419,3 +419,7 @@ Eines wartet noch auf Bestätigung aus dem Betrieb:
 Der erste Entwurf dieses Repositories legte Termine per CalDAV in Nextcloud an. Das
 entfiel, weil die Terminsynchronisation bereits von Nextcloud aus läuft und ein
 zweiter Schreibweg nur Duplikate erzeugt hätte.
+
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE).
