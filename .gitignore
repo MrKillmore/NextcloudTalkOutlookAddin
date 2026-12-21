@@ -1,0 +1,22 @@
+# Build-Ausgaben
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Laufzeitdaten des Backends: verschluesselte App-Passwoerter und
+# Data-Protection-Schluessel. Duerfen niemals ins Repository.
+App_Data/
+src/NextcloudTalk.Api/App_Data/
+
+# Werkzeuge
+node_modules/
+
+# Veroeffentlichungsausgabe
+publish/

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NextcloudTalk.Api/NextcloudTalk.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NextcloudTalk.Api.Tests/NextcloudTalk.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,113 @@
+/*
+ * Bewusst an den Office-Fluent-Stil angelehnt, damit das Taskpane nicht wie ein
+ * Fremdkoerper neben dem Besprechungsformular wirkt.
+ */
+
+body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #faf9f8;
+  color: #201f1e;
+  font-size: 13px;
+}
+
+.container {
+  padding: 16px 20px 32px;
+  max-width: 480px;
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 13px;
+  color: #605e5c;
+  margin: 24px 0 8px;
+  border-bottom: 1px solid #edebe9;
+  padding-bottom: 4px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #605e5c;
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 16px 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 8px 16px;
+  border-radius: 2px;
+  border: none;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: #0078d4;
+  color: #ffffff;
+}
+
+.primary-btn:hover:enabled {
+  background: #106ebe;
+}
+
+.secondary-btn {
+  background: #edebe9;
+  color: #201f1e;
+}
+
+.secondary-btn:hover:enabled {
+  background: #e1dfdd;
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.help ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+#message {
+  display: block;
+  margin-top: 12px;
+  min-height: 1em;
+  line-height: 1.45;
+}
+
+/* Statusfarben nach Office-Konvention: gruen bestaetigt, rot verlangt Handeln. */
+.status-success {
+  color: #107c10;
+}
+
+.status-error {
+  color: #a4262c;
+}
+
+.status-loading,
+.status-idle {
+  color: #605e5c;
+}

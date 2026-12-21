@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Outlook-Add-in "Nextcloud Talk".
+
+  Zielumgebung: Exchange on-premises (2016/2019/SE) mit klassischem Outlook unter
+  Windows. Daraus folgen zwei Festlegungen:
+
+  * Mailbox-Requirement-Set 1.3 - das Minimum für Add-in-Commands. Exchange
+    on-premises unterstützt höchstens 1.5; ab 1.6 würde das Add-in dort gar
+    nicht mehr geladen.
+  * Kein MobileFormFactor - Add-ins funktionieren mit on-premises-Konten nicht
+    unter Outlook für Android und iOS.
+
+  Verteilung erfolgt über die Exchange-Systemsteuerung bzw. New-App, NICHT über
+  das Microsoft 365 Admin Center (das unterstützt keine on-premises-Postfächer).
+-->
+<OfficeApp
+    xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+    xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+    xsi:type="MailApp">
+
+  <Id>d1591162-80e1-488c-b09f-1dd044a6681d</Id>
+  <!-- Bei jeder Manifest-Änderung hochzählen: Outlook erkennt ein geändertes
+       Manifest sonst nicht und liefert weiter die gecachte Fassung aus. -->
+  <Version>1.0.8.0</Version>
+  <ProviderName>Example IT</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="Nextcloud Talk" />
+  <Description DefaultValue="Legt zu einer Outlook-Besprechung einen Nextcloud-Talk-Raum an und trägt den Einwahl-Link in die Einladung ein." />
+  <IconUrl DefaultValue="https://addin.example.com/assets/icon-64.png" />
+  <!-- Heißt HighResolutionIconUrl, nicht HighResIconUrl - Exchange lehnt das Manifest
+       sonst als schemawidrig ab. Für Mail-Add-ins muss das Bild 128x128 sein. -->
+  <HighResolutionIconUrl DefaultValue="https://addin.example.com/assets/icon-128.png" />
+  <SupportUrl DefaultValue="https://addin.example.com/support.html" />
+
+  <!-- Erzeugt von tools/apply-addin-url.ps1 aus AddIn:PublicBaseUrl und
+       Nextcloud:BaseUrl. Nicht von Hand ändern, sondern dort anpassen und das
+       Skript ausführen - sonst laufen Manifest, config.js und die erlaubten
+       CORS-Ursprünge auseinander.
+
+       Die Nextcloud-Adresse muss hier stehen, weil die Kontoverbindung deren
+       Anmeldeseite mit displayDialogAsync öffnet. Office lässt dabei nur Domains
+       zu, die in AppDomains aufgeführt sind; andernfalls scheitert es mit "Die
+       Domäne der URL ist nicht im AppDomains-Element im Manifest enthalten". -->
+  <AppDomains>
+    <AppDomain>https://addin.example.com</AppDomain>
+    <AppDomain>https://cloud.example.com</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Mailbox" />
+  </Hosts>
+
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.3" />
+    </Sets>
+  </Requirements>
+
+  <FormSettings>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://addin.example.com/settings.html" />
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+
+  <!-- ReadWriteItem: das Add-in liest Betreff, Zeitraum und Teilnehmer und
+       schreibt den Talk-Link in Text und Ort der Besprechung. -->
+  <Permissions>ReadWriteItem</Permissions>
+
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Appointment" FormType="Edit" />
+  </Rule>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.3">
+        <bt:Set Name="Mailbox" />
+      </bt:Sets>
+    </Requirements>
+
+    <Hosts>
+      <Host xsi:type="MailHost">
+
+        <DesktopFormFactor>
+
+          <FunctionFile resid="Commands.Url" />
+
+          <!-- Nur im Organisator-Fenster einer Besprechung. Im Lesefenster gibt es
+               nichts anzulegen, und der Teilnehmer sieht den Link ohnehin im Text. -->
+          <ExtensionPoint xsi:type="AppointmentOrganizerCommandSurface">
+            <OfficeTab id="TabDefault">
+              <!-- Group trägt im Mail-Schema nur Label und Controls; ein Icon-Element
+                   ist hier - anders als bei Taskpane-Add-ins - nicht zulässig. -->
+              <Group id="NextcloudTalkGroup">
+                <Label resid="GroupLabel" />
+
+                <!-- Der eigentliche Arbeitsschritt läuft ohne Taskpane: ein Klick
+                     legt den Raum an und trägt den Link ein. -->
+                <Control xsi:type="Button" id="AddTalkMeetingButton">
+                  <Label resid="AddMeetingLabel" />
+                  <Supertip>
+                    <Title resid="AddMeetingLabel" />
+                    <Description resid="AddMeetingTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16" />
+                    <bt:Image size="32" resid="Icon.32x32" />
+                    <bt:Image size="80" resid="Icon.80x80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>addTalkMeeting</FunctionName>
+                  </Action>
+                </Control>
+
+                <!-- Terminabsagen kann das Add-in nicht selbst bemerken: dafür wäre
+                     ereignisbasierte Aktivierung ab Requirement Set 1.10 nötig, und
+                     Exchange on-premises reicht nur bis 1.5. Daher ein eigener Knopf. -->
+                <Control xsi:type="Button" id="RemoveTalkMeetingButton">
+                  <Label resid="RemoveMeetingLabel" />
+                  <Supertip>
+                    <Title resid="RemoveMeetingLabel" />
+                    <Description resid="RemoveMeetingTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="IconRemove.16x16" />
+                    <bt:Image size="32" resid="IconRemove.32x32" />
+                    <bt:Image size="80" resid="IconRemove.80x80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>removeTalkMeeting</FunctionName>
+                  </Action>
+                </Control>
+
+                <Control xsi:type="Button" id="TalkSettingsButton">
+                  <Label resid="SettingsLabel" />
+                  <Supertip>
+                    <Title resid="SettingsLabel" />
+                    <Description resid="SettingsTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="IconSettings.16x16" />
+                    <bt:Image size="32" resid="IconSettings.32x32" />
+                    <bt:Image size="80" resid="IconSettings.80x80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Settings.Url" />
+                  </Action>
+                </Control>
+
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+
+          <!-- Im Lesefenster nur die Kontoverwaltung: Die Verbindung zu Nextcloud
+               soll sich einrichten lassen, ohne erst eine Besprechung anzulegen.
+               Dient zugleich als Gegenprobe - erscheint diese Gruppe, während die
+               im Besprechungsfenster fehlt, liegt es am Termin-Kontext und nicht
+               daran, dass Menüband-Schaltflächen grundsätzlich nicht ankommen. -->
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="NextcloudTalkReadGroup">
+                <Label resid="GroupLabel" />
+                <Control xsi:type="Button" id="TalkSettingsReadButton">
+                  <Label resid="SettingsLabel" />
+                  <Supertip>
+                    <Title resid="SettingsLabel" />
+                    <Description resid="SettingsTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="IconSettings.16x16" />
+                    <bt:Image size="32" resid="IconSettings.32x32" />
+                    <bt:Image size="80" resid="IconSettings.80x80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Settings.Url" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://addin.example.com/assets/icon-16.png" />
+        <bt:Image id="Icon.32x32" DefaultValue="https://addin.example.com/assets/icon-32.png" />
+        <bt:Image id="Icon.80x80" DefaultValue="https://addin.example.com/assets/icon-80.png" />
+        <bt:Image id="IconSettings.16x16" DefaultValue="https://addin.example.com/assets/settings-16.png" />
+        <bt:Image id="IconSettings.32x32" DefaultValue="https://addin.example.com/assets/settings-32.png" />
+        <bt:Image id="IconSettings.80x80" DefaultValue="https://addin.example.com/assets/settings-80.png" />
+        <bt:Image id="IconRemove.16x16" DefaultValue="https://addin.example.com/assets/remove-16.png" />
+        <bt:Image id="IconRemove.32x32" DefaultValue="https://addin.example.com/assets/remove-32.png" />
+        <bt:Image id="IconRemove.80x80" DefaultValue="https://addin.example.com/assets/remove-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://addin.example.com/commands.html" />
+        <bt:Url id="Settings.Url" DefaultValue="https://addin.example.com/settings.html" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GroupLabel" DefaultValue="Nextcloud Talk" />
+        <bt:String id="AddMeetingLabel" DefaultValue="Talk-Raum hinzufügen" />
+        <bt:String id="RemoveMeetingLabel" DefaultValue="Talk-Raum entfernen" />
+        <bt:String id="SettingsLabel" DefaultValue="Nextcloud-Konto" />
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="AddMeetingTooltip" DefaultValue="Legt einen Nextcloud-Talk-Raum für diese Besprechung an, lädt die Teilnehmer ein und trägt den Link in die Einladung ein." />
+        <bt:String id="RemoveMeetingTooltip" DefaultValue="Löscht den Talk-Raum dieser Besprechung in Nextcloud und nimmt den Link wieder aus der Einladung. Bei einer Absage von Hand aufzurufen." />
+        <bt:String id="SettingsTooltip" DefaultValue="Nextcloud-Konto für das Add-in verbinden oder trennen." />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>NextcloudTalk.Api</RootNamespace>
+    <UserSecretsId>nextcloud-talk-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NextcloudTalk.Api.Tests" />
+  </ItemGroup>
+
+</Project>

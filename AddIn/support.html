@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nextcloud Talk für Outlook – Hilfe</title>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<!--
+  Im Manifest als SupportUrl hinterlegt. Outlook verlinkt sie unter
+  "Add-Ins verwalten"; fehlt die Datei, läuft der Verweis ins Leere.
+-->
+<body>
+  <main class="container">
+    <h1>Nextcloud Talk für Outlook</h1>
+
+    <p class="hint">
+      Das Add-in legt zu einer Besprechung einen Nextcloud-Talk-Raum an, lädt die
+      Teilnehmer ein und trägt den Einwahl-Link in die Einladung ein.
+    </p>
+
+    <h2>So wird es benutzt</h2>
+    <ol>
+      <li>Einmalig <strong>Nextcloud-Konto</strong> im Menüband öffnen und die
+          Verbindung herstellen. Die Anmeldung läuft direkt bei Nextcloud.</li>
+      <li>Besprechung anlegen und Teilnehmer eintragen.</li>
+      <li><strong>Talk-Raum hinzufügen</strong> anklicken.</li>
+    </ol>
+
+    <p class="hint">
+      Teilnehmer mit Nextcloud-Konto werden direkt eingeladen, alle anderen treten
+      über den Link als Gast bei. Wird die Besprechung abgesagt, entfernt
+      <strong>Talk-Raum entfernen</strong> den Raum wieder.
+    </p>
+
+    <h2>Wenn etwas nicht funktioniert</h2>
+    <dl>
+      <dt><strong>„Anmeldung erforderlich"</strong></dt>
+      <dd>Das App-Passwort wurde in Nextcloud widerrufen. Unter
+          <em>Nextcloud-Konto</em> neu verbinden.</dd>
+
+      <dt><strong>„Backend ist nicht erreichbar"</strong></dt>
+      <dd>Der Dienst, der das Add-in mit Nextcloud verbindet, antwortet nicht.
+          Bitte an die IT wenden.</dd>
+
+      <dt><strong>Einzelne Teilnehmer wurden nicht eingeladen</strong></dt>
+      <dd>Die Meldung nennt die betroffenen Adressen. Sie können in Talk von Hand
+          hinzugefügt werden; über den Link im Einladungstext kommen sie ohnehin
+          in den Raum.</dd>
+    </dl>
+
+    <p class="hint">
+      Bei weiteren Fragen an die interne IT wenden.
+    </p>
+  </main>
+</body>
+</html>
